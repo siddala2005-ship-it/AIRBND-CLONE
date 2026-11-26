@@ -22,6 +22,9 @@
     <h5 class="card-title"><b><%=list.title%></b></h5>
     
     <p class="card-title">Price:&#8377; <%= (list.price ?? 0).toLocaleString("en-IN") %>/night</p>
+    <p class="card-text text-muted">
+      Owner: <%= list.owner ? list.owner.username : "Owner not assigned" %>
+    </p>
     
   </div>
 </div>

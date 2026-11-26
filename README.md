@@ -59,6 +59,7 @@ airbnb-clone/
 │
 ├── models/
 │
+├── controllers/
 ├── routes/
 │
 ├── views/
@@ -74,6 +75,8 @@ airbnb-clone/
 ├── app.js
 └── package.json
 ```
+
+Route files define URL patterns and attach middleware; controller files contain request-handling logic for listings, reviews, and users.
 
 ---
 
@@ -145,3 +148,31 @@ BV Raju Institute of Technology
 ## Form Validation
 
 Forms use Bootstrap validation styling. The `novalidate` attribute disables inconsistent browser messages, while `public/js/script.js` checks each `.needs-validation` form with `checkValidity()` and displays the standard Bootstrap feedback.
+
+## Password Reset Email
+
+The forgot-password flow sends a one-time reset link by email. Configure these environment variables before using it:
+
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, and `SMTP_PASS`
+- `SMTP_SECURE=true` when the SMTP provider requires TLS on connect (commonly port 465); otherwise use `false` (commonly port 587)
+- `EMAIL_FROM` (optional; defaults to `SMTP_USER`)
+- `APP_BASE_URL` (optional; defaults to `http://localhost:5050`, set this to the deployed site URL in production)
+
+Copy `.env.example` to `.env` in the project folder and fill in the values from your email provider. For Gmail, use `smtp.gmail.com`, port `587`, `SMTP_SECURE=false`, your Gmail address as `SMTP_USER`, and a Google App Password (not your regular Gmail password) as `SMTP_PASS`. Gmail App Passwords require 2-Step Verification.
+
+Restart the server after changing `.env`. Reset links expire after 15 minutes and can only be used once. `.env` is ignored by Git; never commit or share its credentials.
+
+## Authorization
+
+Listing pages are public to view. Creating a listing and adding a review require login. Only a listing's owner can edit or delete it; only a review's author or the listing owner can delete that review. Existing reviews without an author can only be deleted by the listing owner. Resource deletion uses POST forms with method override rather than GET requests.
+
+## Listing Image Uploads
+
+Listing owners can upload one JPG, PNG, WEBP, or GIF image up to 5 MB when creating or editing a listing. Multer sends uploaded images to the `wonderlust` folder in Cloudinary, and the listing stores the secure image URL and Cloudinary public ID. An image URL can also be used instead.
+
+Copy `.env.example` to `.env` and set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` from your Cloudinary dashboard. Restart the app after setting them. The `.env` file is ignored by Git; do not commit or share its contents. When an image is replaced or its listing is deleted, the previous Cloudinary image is removed as well.
+
+demo user login:
+
+sername: listingdemo
+Password: ListingDemo2026!

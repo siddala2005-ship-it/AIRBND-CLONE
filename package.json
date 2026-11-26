@@ -12,12 +12,24 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
+    "cloudinary": "^1.41.3",
+    "connect-flash": "^0.1.1",
     "cookie-parser": "^1.4.7",
+    "dotenv": "^18.0.10",
     "ejs": "^4.0.1",
     "ejs-mate": "^4.0.0",
     "express": "^5.2.1",
+    "express-server": "^0.7.0",
+    "express-session": "^1.18.2",
+    "flash": "^1.1.0",
     "joi": "^18.2.8",
     "method-override": "^3.0.0",
-    "mongoose": "^9.1.5"
+    "mongoose": "^9.1.5",
+    "multer": "^2.5.0",
+    "multer-storage-cloudinary": "^4.0.0",
+    "nodemailer": "^10.6.1",
+    "passport": "^0.7.0",
+    "passport-local": "^1.0.0",
+    "passport-local-mongoose": "^9.2.1"
   }
 }

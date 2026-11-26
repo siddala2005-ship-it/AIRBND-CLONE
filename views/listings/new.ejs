@@ -8,7 +8,7 @@
     <div class="alert alert-danger"><%= error %></div>
   <% } %>
 
-  <form action="/listings" method="POST" class="border p-4 mb-5 rounded shadow-sm needs-validation" novalidate>
+  <form action="/listings" method="POST" class="border p-4 mb-5 rounded shadow-sm needs-validation" novalidate enctype="multipart/form-data">
     <div class="container p-4 mb-5 bg-light rounded">
       <div class="mb-3">
         <label for="title" class="form-label">Title</label>
@@ -23,9 +23,11 @@
       </div>
 
       <div class="mb-3">
-        <label for="image" class="form-label">Image URL</label>
-        <input type="url" class="form-control" id="image" name="Listing[image][url]" value="<%= listingData.image?.url || '' %> " required>
-        <div class="invalid-feedback">Please provide a valid image URL.</div>
+        <label for="image" class="form-label">Upload image (optional, max 5 MB)</label>
+        <input type="file" class="form-control" id="image" name="image" accept="image/jpeg,image/png,image/webp,image/gif">
+        <div class="form-text">Accepted formats: JPG, PNG, WEBP, GIF.</div>
+        <label for="imageUrl" class="form-label mt-2">Or enter an image URL</label>
+        <input type="url" class="form-control" id="imageUrl" name="Listing[image][url]" value="<%= listingData.image?.url || '' %>" placeholder="https://example.com/image.jpg">
       </div>
 
       <div class="row">

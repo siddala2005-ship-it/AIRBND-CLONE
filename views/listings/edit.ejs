@@ -8,7 +8,7 @@
     <div class="alert alert-danger"><%= error %></div>
   <% } %>
 
-  <form action="/listings/<%= list._id %>?_method=PUT" method="POST" class="needs-validation" novalidate>
+  <form action="/listings/<%= list._id %>?_method=PUT" method="POST" class="needs-validation" novalidate enctype="multipart/form-data">
     <div class="mb-3">
       <label class="form-label">Title:</label>
       <input class="form-control" type="text" name="Listing[title]" value="<%= list.title %>" required>
@@ -22,9 +22,11 @@
     </div>
 
     <div class="mb-3">
-      <label class="form-label">Image URL:</label>
-      <input class="form-control" type="url" name="Listing[image][url]" value="<%= list.image?.url || '' %> " required>
-      <div class="invalid-feedback">Please provide a valid image URL.</div>     
+      <label class="form-label" for="image">Upload a replacement image (optional, max 5 MB)</label>
+      <input class="form-control" type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp,image/gif">
+      <div class="form-text">Current image: <a href="<%= list.image?.url || '' %>" target="_blank" rel="noopener noreferrer">view image</a></div>
+      <label class="form-label mt-2" for="imageUrl">Or use an image URL</label>
+      <input class="form-control" type="url" id="imageUrl" name="Listing[image][url]" value="<%= list.image?.url || '' %>">
     </div>
 
     <div class="row">

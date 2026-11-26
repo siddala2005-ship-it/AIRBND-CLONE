@@ -32,6 +32,10 @@ const listingSchema = new mongoose.Schema({
   // Location and country for easier searching and display
   location: String,
   country: String,
+  owner: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+  },
   reviews: [
     {
       type: mongoose.Schema.Types.ObjectId,
@@ -42,4 +46,3 @@ const listingSchema = new mongoose.Schema({
 
 // Create and export the Listing model for use in routes and controllers
 module.exports = mongoose.model("Listing", listingSchema);
-
