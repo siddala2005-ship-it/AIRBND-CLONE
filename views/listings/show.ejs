@@ -1,7 +1,7 @@
 <% layout("layouts/boilerplate") %>
 <script>
   window.mapboxToken = '<%= process.env.MAP_TOKEN %>';
-  window.listingCoordinates = <%- JSON.stringify(list.coordinates || null) %>;
+  window.listingCoordinates = '<%= JSON.stringify(list.coordinates || null) %>';
 </script>
 
 <div class="container">
