@@ -1,6 +1,7 @@
 <% layout("layouts/boilerplate") %>
 <script>
   window.mapboxToken = '<%= process.env.MAP_TOKEN %>';
+  window.listingCoordinates = <%- JSON.stringify(list.coordinates || null) %>;
 </script>
 
 <div class="container">
@@ -109,7 +110,11 @@
     
     <div class="col-12 mt-5 mb-5">
       <h3>where you will be </h3>
-      <div id="map"></div>
+      <div
+        id="map"
+        data-listing-title="<%= list.title %>"
+        data-listing-location="<%= [list.location, list.country].filter(Boolean).join(', ') %>"
+      ></div>
   
 </div>
 </div>

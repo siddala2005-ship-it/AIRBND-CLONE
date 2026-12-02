@@ -2,6 +2,14 @@ const mongoose = require("mongoose");
 const Listing = require("../models/listing");
 const { removeUploadedFile, removeStoredImage } = require("../middlewares/upload");
 
+//use:it is a utility function that wraps asynchronous route handlers in Express.js. It helps to catch any errors that may occur during the execution of the asynchronous code and pass them to the next middleware (usually an error handler) for proper handling. This prevents unhandled promise rejections and allows for cleaner error handling in Express applications.
+const mbxGeocoding = require("@mapbox/mapbox-sdk/services/geocoding");
+const mapboxToken = process.env.MAP_TOKEN;
+const geoCodingClient = mapboxToken
+  ? mbxGeocoding({ accessToken: mapboxToken })
+  : null;
+
+
 const DEFAULT_IMAGE_URL =
   "https://metropolitan.realestate/wp-content/uploads/2023/05/fairway-villas-06.jpg";
 
@@ -46,6 +54,27 @@ function prepareListingPayload(body = {}, file, existingImage = {}) {
   };
 }
 
+async function getListingCoordinates(location, country) {
+  if (!geoCodingClient || !location) {
+    return null;
+  }
+
+  try {
+    const query = [location, country].filter(Boolean).join(", ");
+    const geoData = await geoCodingClient
+      .forwardGeocode({ query, limit: 1 })
+      .send();
+    const coordinates = geoData.body.features[0]?.geometry?.coordinates;
+
+    return Array.isArray(coordinates) && coordinates.length === 2
+      ? coordinates
+      : null;
+  } catch (err) {
+    console.error("Error fetching geocoding data:", err);
+    return null;
+  }
+}
+
 module.exports.index = async (req, res) => {
   const allListings = await Listing.find({}).populate("owner").sort({ _id: -1 });
   res.render("index.ejs", { allListings });
@@ -66,6 +95,11 @@ module.exports.create = async (req, res) => {
     });
   }
 
+  payload.data.coordinates = await getListingCoordinates(
+    payload.data.location,
+    payload.data.country
+  );
+
   try {
     const newListing = new Listing({
       ...payload.data,
@@ -77,12 +111,14 @@ module.exports.create = async (req, res) => {
   } catch (err) {
     await removeUploadedFile(req.file);
     console.error(err);
-    res.status(400).render("listings/new.ejs", {
+    return res.status(400).render("listings/new.ejs", {
       listingData: payload.formData,
       error: err.message,
     });
   }
 };
+
+
 
 module.exports.show = async (req, res) => {
   const { id } = req.params;
@@ -95,6 +131,14 @@ module.exports.show = async (req, res) => {
     .populate("owner");
   if (!list) {
     return res.status(404).send("Listing not found.");
+  }
+
+  if (!list.coordinates?.length) {
+    const coordinates = await getListingCoordinates(list.location, list.country);
+    if (coordinates) {
+      list.coordinates = coordinates;
+      await list.save();
+    }
   }
 
   list.reviews.sort((a, b) => {
@@ -128,6 +172,11 @@ module.exports.update = async (req, res) => {
       error: payload.error,
     });
   }
+
+  payload.data.coordinates = await getListingCoordinates(
+    payload.data.location,
+    payload.data.country
+  );
 
   try {
     const updatedListing = await Listing.findByIdAndUpdate(

@@ -32,6 +32,10 @@ const listingSchema = new mongoose.Schema({
   // Location and country for easier searching and display
   location: String,
   country: String,
+  coordinates: {
+    type: [Number],
+    default: undefined,
+  },
   owner: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "User",

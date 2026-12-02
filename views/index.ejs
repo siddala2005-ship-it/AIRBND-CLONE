@@ -1,36 +1,84 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>wonderlust</title>
-</head>
+<% layout("layouts/boilerplate") %>
 
-<body>
-    <%layout("layouts/boilerplate")%>
-    <h3 class="">All Listings</h3>
-    <ul>
-        
-        
-        <div class="row  row-cols-lg-3 row-cols-md-2 row-cols-sm-1 ">
-        <%for(let list of allListings){%>
-            <a href="/listings/<%=list._id%>" class="text-decoration-none text-dark">
-        <div class="card col listing-card" >
-  <img class="card-img-top" src="<%= list.image?.url || '/images/airbnb.jpg' %>" alt="Card image cap">
-  <div class="card-img-overlay"><%=list.title%></div>
-  <div class="card-body">
-    <h5 class="card-title"><b><%=list.title%></b></h5>
-    
-    <p class="card-title">Price:&#8377; <%= (list.price ?? 0).toLocaleString("en-IN") %>/night</p>
-    <p class="card-text text-muted">
-      Owner: <%= list.owner ? list.owner.username : "Owner not assigned" %>
-    </p>
-    
+<!--<h3 class="mb-4">All Listings</h3>-->
+
+<style>
+  .filters {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 30px;
+    margin-top: 30px;
+  }
+
+  .filter {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    opacity: 0.7;
+  }
+  .filter:hover {
+    opacity: 0.9;
+  }
+
+  .filter i {
+    font-size: 20px;
+    margin-bottom: 5px;
+  }
+
+  .filter p {
+    margin: 0;
+    font-size: 14px;
+  }
+</style>
+<div class="filters">
+  <div class="filter">
+    <i class="fa-solid fa-fire"></i>
+    <p>Trending</p>
+  </div>
+  <div class="filter">
+    <i class="fa-solid fa-bed"></i>
+    <p>Rooms</p>
+  </div>
+  <div class="filter">
+    <i class="fa-solid fa-mountain-city"></i>
+    <p>Cities</p>
+  </div>
+  <div class="filter">
+    <i class="fa-solid fa-mountain"></i>
+    <p>Mountains</p>
+  </div>
+  <div class="filter">
+    <p></p>
+  </div>
+  <div class="form-check form-switch mb-0">
+    <input class="form-check-input" type="checkbox" role="switch" id="switchMdLabel">
+    <label class="form-check-label" for="switchMdLabel">Default switch</label>
   </div>
 </div>
-</a>
-<%}%>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+  <% for (const list of allListings) { %>
+    <div class="col">
+      <a href="/listings/<%= list._id %>" class="text-decoration-none text-dark">
+        <div class="card listing-card h-100">
+          <img
+            class="card-img-top"
+            src="<%= list.image?.url || '/images/airbnb.jpg' %>"
+            alt="<%= list.title %>"
+          >
+          <div class="card-img-overlay"><%= list.title %></div>
+          <div class="card-body">
+            <h5 class="card-title"><b><%= list.title %></b></h5>
+            <p class="card-title">
+              Price: &#8377; <%= (list.price ?? 0).toLocaleString("en-IN") %>/night
+            </p>
+            <p class="card-text text-muted">
+              Owner: <%= list.owner ? list.owner.username : "Owner not assigned" %>
+            </p>
+          </div>
+        </div>
+      </a>
+    </div>
+  <% } %>
 </div>
-    </ul>
-</body>
-</html>
