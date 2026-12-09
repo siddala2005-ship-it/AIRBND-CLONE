@@ -112,6 +112,16 @@ Open in browser:
 http://localhost:5050
 ```
 
+### Add starter listings
+
+Set `MONGO_URI` in `.env` to the database you want to seed. For Atlas, include `/wonderlust` after the cluster host. Then run:
+
+```
+npm run seed
+```
+
+The seed command inserts the sample listings only when the target database has no listings; it does not delete or overwrite existing listings.
+
 ## Deploying on Render
 
 1. Push the project to a GitHub repository and create a **Web Service** in Render.
