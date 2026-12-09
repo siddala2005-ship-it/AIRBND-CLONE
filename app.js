@@ -13,6 +13,8 @@ const listingRoutes = require("./routes/listing");
 const reviewRoutes = require("./routes/review");
 const userRoutes = require("./routes/user");
 const session = require("express-session");
+//use:it is a middleware that allows you to manage user sessions in your application. It provides a way to store and retrieve data for individual users across multiple requests. Sessions are commonly used for authentication, storing user preferences, and maintaining stateful interactions with users.
+const { MongoStore } = require("connect-mongo");
 const flash = require("connect-flash");
 //use:it is a middleware that allows you to use flash messages in your application. Flash messages are temporary messages that can be stored in the session and displayed to the user on the next request. They are often used to provide feedback to users after they perform an action, such as submitting a form or logging in.
 const passport = require("passport");
@@ -24,14 +26,37 @@ const app = express();
 
 // Basic server configuration
 const PORT = process.env.PORT || 5050;
-const MONGO_URI = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/wonderlust";
+const isProduction = process.env.NODE_ENV === "production";
+const MONGO_URI = process.env.MONGO_URI || (isProduction ? undefined : "mongodb://127.0.0.1:27017/wonderlust");
+const SESSION_SECRET = process.env.SESSION_SECRET || (isProduction ? undefined : "local-development-session-secret");
 
-const sessionoptions = {
-  secret: "secret",
+if (!MONGO_URI) {
+  throw new Error("MONGO_URI must be configured.");
+}
+
+if (!SESSION_SECRET) {
+  throw new Error("SESSION_SECRET must be configured.");
+}
+
+if (isProduction) {
+  app.set("trust proxy", 1);
+}
+
+const sessionOptions = {
+  secret: SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
+  store: MongoStore.create({
+    mongoUrl: MONGO_URI,
+    crypto: {
+      secret: SESSION_SECRET
+    }
+  }), 
+
   cookie: {
-    httpOnly: true, // Prevents client-side JavaScript from accessing the cookie
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: "lax",
     maxAge: 1000 * 60 * 60 * 24 * 7 // 1 week
   }
 };
@@ -42,8 +67,16 @@ app.engine("ejs", ejsMate);
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "/views"));
 
+app.get("/healthz", (_req, res) => {
+  if (mongoose.connection.readyState !== 1) {
+    return res.status(503).json({ status: "unavailable" });
+  }
+
+  res.json({ status: "ok" });
+});
+
 // Middleware setup for form handling, overrides, and static assets
-app.use(session(sessionoptions));
+app.use(session(sessionOptions));
 app.use(flash());
 app.use((req, res, next) => {
   res.locals.flashMessages = {
@@ -73,54 +106,22 @@ passport.deserializeUser(User.deserializeUser());
 
 
 
-// Middleware to make flash messages available in all views
-app.get("/session-test", (req, res) => {
-  req.session.test = "hello";
-  res.send("Session saved");
-});
-
 app.use(methodOverride("_method"));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, "public")));
 
-// Connect to MongoDB when the application starts
-async function main() {
-  await mongoose.connect(MONGO_URI);
-  console.log("database connected");
-}
-
-main().catch((err) => console.log(err));
-
 app.use("/", listingRoutes);
 app.use("/", reviewRoutes);
 app.use("/", userRoutes);
-
-app.get("/demo", async (req, res, next) => {
-  try {
-    const username = "sao";
-    const email = "sao@gmail.com";
-    const existingUser = await User.findOne({ username });
-    const demoUser = existingUser || await User.register(new User({ username, email }), "sao123");
-
-    res.json({
-      message: existingUser ? "Demo account already exists." : "Demo account registered.",
-      user: {
-        id: demoUser._id,
-        username: demoUser.username,
-        email: demoUser.email
-      }
-    });
-  } catch (err) {
-    next(err);
-  }
-});
 
 // Central error handler for runtime issues
 app.use((err, req, res, next) => {
   console.error(err);
   res
     .status(err.statusCode || 500)
-    .render("error.ejs", { error: err.message || "Something went wrong." });
+    .render("error.ejs", {
+      error: isProduction ? "Something went wrong." : err.message || "Something went wrong."
+    });
 });
 
 // Handle unknown routes
@@ -129,6 +130,21 @@ app.use((req, res) => {
 });
 
 
-app.listen(PORT, () => {
-  console.log(`server running on port ${PORT}`);
+async function startServer() {
+  await mongoose.connect(MONGO_URI);
+  console.log("database connected");
+
+  const server = app.listen(PORT, () => {
+    console.log(`server running on port ${PORT}`);
+  });
+
+  server.on("error", (err) => {
+    console.error("Server failed to start:", err);
+    process.exit(1);
+  });
+}
+
+startServer().catch((err) => {
+  console.error("Application startup failed:", err);
+  process.exit(1);
 });

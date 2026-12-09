@@ -12,7 +12,7 @@ This project is currently **under development** and is being built to strengthen
 
 The project is actively being developed and new features are continuously being added.
 
-Deployment will be done later using Vercel.
+The app is prepared for deployment as a Node.js web service on Render.
 
 ---
 
@@ -42,8 +42,8 @@ Deployment will be done later using Vercel.
 ### Database
 - MongoDB
 
-### Deployment (Planned)
-- Vercel
+### Deployment
+- Render
 
 ### Tools
 - Git
@@ -103,14 +103,31 @@ npm install
 ### 4. Run the server
 
 ```
-node app.js
+npm start
 ```
 
 Open in browser:
 
 ```
-http://localhost:3000
+http://localhost:5050
 ```
+
+## Deploying on Render
+
+1. Push the project to a GitHub repository and create a **Web Service** in Render.
+2. Set the **Root Directory** to `majorproject` if the repository contains this project inside that folder. Leave it blank if `majorproject` itself is the repository root.
+3. Use **Build Command** `npm ci` and **Start Command** `npm start`. The project requires Node.js 22.
+4. Add these environment variables in Render:
+   - `NODE_ENV` = `production`
+   - `MONGO_URI` = your MongoDB Atlas connection string
+   - `SESSION_SECRET` = a new, long random secret (generate one with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`)
+   - `APP_BASE_URL` = the deployed HTTPS URL of the Render service, for password-reset links
+5. Set the Render **Health Check Path** to `/healthz`.
+6. Deploy, then confirm the service is healthy and the logs show `database connected`.
+
+Configure MongoDB Atlas network access to allow connections from your Render service. Use Render's outbound IP addresses when available; otherwise, Atlas may require allowing connections from any IP, so use a strong database password and restrict database permissions.
+
+Cloudinary variables (`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`) are optional, but image uploads won't work without them. `MAP_TOKEN` enables map/geocoding features. SMTP variables (`SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, and optionally `EMAIL_FROM`) are required for password-reset emails. Add secrets only in Render's environment settings, not to Git.
 
 ---
 
@@ -171,8 +188,3 @@ Listing pages are public to view. Creating a listing and adding a review require
 Listing owners can upload one JPG, PNG, WEBP, or GIF image up to 5 MB when creating or editing a listing. Multer sends uploaded images to the `wonderlust` folder in Cloudinary, and the listing stores the secure image URL and Cloudinary public ID. An image URL can also be used instead.
 
 Copy `.env.example` to `.env` and set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` from your Cloudinary dashboard. Restart the app after setting them. The `.env` file is ignored by Git; do not commit or share its contents. When an image is replaced or its listing is deleted, the previous Cloudinary image is removed as well.
-
-demo user login:
-
-sername: listingdemo
-Password: ListingDemo2026!
